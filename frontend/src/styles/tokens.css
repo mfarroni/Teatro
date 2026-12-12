@@ -1,0 +1,21 @@
+:root {
+  /* Palette Teatrale Principale - Modificabile senza alterare la logica applicativa */
+  --color-velvet-50: #fdf2f4;
+  --color-velvet-100: #fbe6ea;
+  --color-velvet-600: #9f1239;
+  --color-velvet-700: #881337;
+  --color-velvet-800: #6b0f2b;
+  --color-velvet-900: #4c0519;
+  --color-velvet-950: #29030e;
+
+  --color-gold-300: #fde047;
+  --color-gold-400: #eab308;
+  --color-gold-500: #ca8a04;
+  --color-gold-600: #a16207;
+
+  --color-ivory-50: #faf8f5;
+  --color-ivory-100: #f3efe6;
+  --color-ivory-200: #e6dfd1;
+
+  --focus-ring-color: #ca8a04;
+}

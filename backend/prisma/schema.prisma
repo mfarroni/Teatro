@@ -1,0 +1,300 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SPECTATOR
+  OPERATOR
+  ADMIN
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
+enum PaymentMethod {
+  STRIPE
+  BOX_OFFICE
+}
+
+enum ReservationStatus {
+  PENDING_PAYMENT
+  AWAITING_BOX_OFFICE
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+}
+
+enum TicketNamingMode {
+  INDIVIDUAL
+  GROUP_LEADER
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+model User {
+  id            String             @id @default(cuid())
+  email         String             @unique
+  passwordHash  String?
+  firstName     String
+  lastName      String
+  role          UserRole           @default(SPECTATOR)
+  authProvider  AuthProvider       @default(LOCAL)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  reservations  Reservation[]
+  subscriptions UserSubscription[]
+  notifications Notification[]
+}
+
+model Theater {
+  id          String   @id @default(cuid())
+  name        String
+  city        String
+  address     String
+  description String?
+  phone       String?
+  email       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  halls       Hall[]
+}
+
+model Hall {
+  id                 String        @id @default(cuid())
+  theaterId          String
+  name               String
+  capacity           Int           @default(0)
+  rowsCount          Int           @default(6)
+  colsCount          Int           @default(10)
+  mapImageUrl        String?
+  accessibilityNotes String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  theater            Theater       @relation(fields: [theaterId], references: [id], onDelete: Cascade)
+  sectors            Sector[]
+  seats              Seat[]
+  performances       Performance[]
+}
+
+model Sector {
+  id                String                   @id @default(cuid())
+  hallId            String
+  name              String
+  color             String
+  basePrice         Int
+  hall              Hall                     @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  seats             Seat[]
+  performancePrices PerformanceSectorPrice[]
+
+  @@unique([hallId, name])
+}
+
+model Seat {
+  id              String                    @id @default(cuid())
+  hallId          String
+  sectorId        String
+  rowLabel        String
+  seatNumber      String
+  gridX           Int
+  gridY           Int
+  isAccessible    Boolean                   @default(false)
+  isAdminReserved Boolean                   @default(false)
+  hall            Hall                      @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  sector          Sector                    @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  locks           SeatLock[]
+  tickets         Ticket[]
+  perfOverrides   PerformanceReservedSeat[]
+
+  @@unique([hallId, gridX, gridY])
+}
+
+model Show {
+  id              String        @id @default(cuid())
+  titleIt         String
+  titleEn         String
+  descriptionIt   String
+  descriptionEn   String
+  genre           String
+  durationMinutes Int
+  director        String?
+  castInfo        String?
+  posterUrl       String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  performances    Performance[]
+}
+
+model Performance {
+  id            String                    @id @default(cuid())
+  showId        String
+  hallId        String
+  startsAt      DateTime
+  isActive      Boolean                   @default(true)
+  createdAt     DateTime                  @default(now())
+  show          Show                      @relation(fields: [showId], references: [id], onDelete: Cascade)
+  hall          Hall                      @relation(fields: [hallId], references: [id], onDelete: Cascade)
+  sectorPrices  PerformanceSectorPrice[]
+  reservedSeats PerformanceReservedSeat[]
+  seatLocks     SeatLock[]
+  reservations  Reservation[]
+  tickets       Ticket[]
+}
+
+model PerformanceSectorPrice {
+  id            String      @id @default(cuid())
+  performanceId String
+  sectorId      String
+  priceCents    Int
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  sector        Sector      @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+
+  @@unique([performanceId, sectorId])
+}
+
+model PerformanceReservedSeat {
+  id            String      @id @default(cuid())
+  performanceId String
+  seatId        String
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  seat          Seat        @relation(fields: [seatId], references: [id], onDelete: Cascade)
+
+  @@unique([performanceId, seatId])
+}
+
+model SeatLock {
+  id            String      @id @default(cuid())
+  performanceId String
+  seatId        String
+  lockSessionId String
+  expiresAt     DateTime
+  createdAt     DateTime    @default(now())
+  performance   Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  seat          Seat        @relation(fields: [seatId], references: [id], onDelete: Cascade)
+
+  @@unique([performanceId, seatId])
+  @@index([expiresAt])
+}
+
+model PromoCode {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  discountType  DiscountType
+  discountValue Int
+  maxUses       Int          @default(100)
+  usedCount     Int          @default(0)
+  validUntil    DateTime?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+}
+
+model Voucher {
+  id                   String    @id @default(cuid())
+  code                 String    @unique
+  initialAmountCents   Int
+  remainingAmountCents Int
+  validUntil           DateTime?
+  isActive             Boolean   @default(true)
+  createdAt            DateTime  @default(now())
+}
+
+model SubscriptionPlan {
+  id            String             @id @default(cuid())
+  name          String
+  description   String
+  totalEntries  Int
+  priceCents    Int
+  isActive      Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  subscriptions UserSubscription[]
+}
+
+model UserSubscription {
+  id               String           @id @default(cuid())
+  code             String           @unique
+  userId           String
+  planId           String
+  remainingEntries Int
+  totalEntries     Int
+  expiresAt        DateTime
+  createdAt        DateTime         @default(now())
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan             SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+}
+
+model Reservation {
+  id                    String            @id @default(cuid())
+  orderCode             String            @unique
+  performanceId         String
+  userId                String?
+  guestEmail            String?
+  guestFirstName        String?
+  guestLastName         String?
+  guestAccessToken      String?
+  namingMode            TicketNamingMode
+  paymentMethod         PaymentMethod
+  status                ReservationStatus
+  subtotalCents         Int
+  discountCents         Int               @default(0)
+  totalCents            Int
+  promoCodeUsed         String?
+  voucherCodeUsed       String?
+  subscriptionIdUsed    String?
+  stripePaymentIntentId String?
+  purchasedAt           DateTime?
+  refundedAt            DateTime?
+  refundChannel         PaymentMethod?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  performance           Performance       @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  user                  User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tickets               Ticket[]
+}
+
+model Ticket {
+  id              String      @id @default(cuid())
+  reservationId   String
+  performanceId   String
+  seatId          String
+  ticketCode      String      @unique
+  qrPayload       String
+  holderFirstName String
+  holderLastName  String
+  pricePaidCents  Int
+  isActive        Boolean     @default(true)
+  isCheckedIn     Boolean     @default(false)
+  checkedInAt     DateTime?
+  createdAt       DateTime    @default(now())
+  reservation     Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  performance     Performance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+  seat            Seat        @relation(fields: [seatId], references: [id], onDelete: Cascade)
+
+  @@index([performanceId, seatId, isActive])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DevEmailLog {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  body      String
+  createdAt DateTime @default(now())
+}

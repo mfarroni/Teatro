@@ -9,3 +9,4 @@ Acquisizione delle specifiche e avanzamento dei lavori:
 2. Al termine dell'intervista, tutte le specifiche raccolte devono essere salvate e caricate in un file dedicato (es. `docs/specifiche.md`).
 3. Solo dopo aver completato e salvato le specifiche nel file dedicato, il Team Leader può passare alla definizione del PIANO di lavoro da sottoporre all'approvazione dell'utente.
 4. Una volta ottenuto l'OK esplicito dell'utente sul PIANO, i lavori procedono in autonomia secondo il workflow previsto fino al completamento del terzo ciclo (Ciclo 3/3) e alla presentazione finale del lavoro all'utente (seguita poi dalla procedura Git di consegna).
+5. Ogni volta che chiedi un'approvazione o un OK all'utente, indica sempre esplicitamente come e cosa deve scrivere per confermare (es. `scrivi APPROVO IL PIANO`, `scrivi OK AL COMMIT`).
