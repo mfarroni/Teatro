@@ -1,0 +1,7 @@
+DevOps Notes:
+
+- No changes required to base Dockerfile; the application already runs migrations on startup via Prisma.
+- Ensure the migration script (migration_add_deleted_at.sql) is added to the prisma/migrations folder or applied via prisma migrate dev.
+- In GitHub Actions workflow, add a step to run prisma migrate deploy before test stage.
+- No additional environment variables needed.
+- Monitor logs for migration success/failure.

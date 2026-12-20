@@ -1,0 +1,44 @@
+QA Test Cases for Theatre Deletion Feature:
+
+1. Test Case TD-001: Admin can delete a theatre
+   - Steps: Login as admin, navigate to theatre list, click Delete on a theatre, confirm in modal.
+   - Expected: Theatre marked as deleted (deleted_at set), no longer appears in available list for spectators.
+   - Verify DB: teatres.deleted_at not null.
+
+2. Test Case TD-002: Non-admin user cannot delete theatre
+   - Steps: Login as regular user, attempt to call DELETE /teatri/:id endpoint.
+   - Expected: 403 Forbidden.
+
+3. Test Case TD-003: Deleted theatre not visible to spectator
+   - Steps: After deletion, login as spectator, fetch list of theatres.
+   - Expected: Deleted theatre absent from list.
+
+4. Test Case TD-004: Spectator can still see their past bookings for deleted theatre
+   - Steps: Spectator with a past booking in theatre X, after theatre X deleted, view booking history.
+   - Expected: Booking record shows theatre/show info, seats listed, but theatre marked as deleted (optional).
+   - Verify DB: prenotazioni unchanged, teatres.deleted_at set.
+
+5. Test Case TD-005: Admin can recreate theatre with same seating map
+   - Steps: After deletion, admin clicks Recreate on same theatre, confirm.
+   - Expected: New theatre record created with same nome/citta, new id, deleted_at null, posti duplicated.
+   - Verify: posti records reference new theatre id, same fila/posto numbers.
+
+6. Test Case TD-006: Cascading effects: spettacoli of deleted theatre are hidden
+   - Steps: After deletion, query for spettacoli (join with teatres where deleted_at IS NULL).
+   - Expected: No spettacoli returned for deleted theatre.
+
+7. Test Case TD-007: Soft delete does not cause data loss for related entities
+   - Steps: Delete theatre, then attempt to restore (not implemented) – ensure foreign key integrity not violated.
+   - Expected: No constraint errors.
+
+8. Test Case TD-008: Performance: deletion completes within 2 seconds.
+   - Steps: Measure API response time.
+   - Expected: <2000ms.
+
+9. Test Case TD-009: Security: SQL injection attempt on theatre ID parameter fails.
+   - Steps: Send DELETE /teatri/:id with id = '1 OR 1=1'.
+   - Expected: Parameter treated as string, validation error, no unintended deletion.
+
+10. Test Case TD-010: Authorization middleware protects endpoint.
+   - Steps: Omit JWT token, call endpoint.
+   - Expected: 401 Unauthorized.

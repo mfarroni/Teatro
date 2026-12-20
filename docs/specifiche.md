@@ -1,28 +1,25 @@
-# Specifiche raccolte per lo script di setup sviluppo (Windows PowerShell)
+# Specifiche per la gestione dei teatri
 
-## 1. Linguaggio/piattaforma
-- File batch (Windows PowerShell) `.ps1`
+## Requisito funzionale
+- L'amministratore deve poter cancellare un teatro e tutte le informazioni relative (spettacoli, prenotazioni, posti, ecc.).
+- Dopo la cancellazione, l'amministratore deve poter ricreare la piantina esatta delle poltrone (teatro con stessa configurazione).
+- Gli spettatori non devono vedere i posti dei teatri cancellati quando navigano l'applicazione.
+- Se uno spettatore ha riservato posti in un teatro che successivamente viene cancellato, la prenotazione deve rimanere visibile allo spettatore (storico) ma i posti non devono essere più disponibili per nuove prenotazioni.
 
-## 2. Percorso di salvatamento
-- `scripts/setup-dev.ps1` (relativo alla radice del progetto)
+## Requisiti non funzionali
+- Operazioni di cancellazione devono essere atomiche e rispettare l'integrità referenziale del database.
+- L'accesso alla funzione di cancellazione è riservato agli amministratori (controllo tramite ruolo/autorizzazione).
+- La risposta all'utente deve essere tempestiva (< 2s).
+- La soluzione deve essere testata con unit test, integration test e test di sicurezza (OWASP).
+- Il design deve essere responsive e accessibile (WCAG 2.1).
 
-## 3. Contenuto desiderato
-- Indicare quale modello OpenRouter usare (es. `nemotron-3-super-120b-a12b`)
-- Comandi per installare le dipendenze (Node.js, Python, Docker, ecc.)
-- Passi per clonare il repository (se necessario) – al momento non richiesto, ma includeremo placeholder
-- Creare il file `.env` con le variabili necessarie (chiavi OpenRouter, Stripe, ecc.) – al momento non richiesto, ma includeremo placeholder
-- Comandi per avviare il frontend e il backend in modalità sviluppo
-- Eventuali controlli di versione (es. `node --version`, `docker version`) – **NO** (non richiesto)
-- Suggerire altri modelli OpenRouter gratuiti oltre a `nemotron-3-super-120b-a12b` (es. `mistralai/mixtral-8x7b-instruct`, `google/gemma-7b-it`)
-- Livello di dettaglio: script molto commentato (ogni riga spiegata)
-- Vincoli: verificare se strumenti come Docker, Git sono già presenti e saltare l’installazione se già presenti (l’utente ha già Git)
+## Attori
+- Amministratore/Teatro: gestisce teatri, spettacoli, posti, prenotazioni.
+- Spettatore: visualizza spettacoli disponibili, prenota posti, vede storico prenotazioni.
 
-## 4. Modelli OpenRouter da menzionare
-- `nemotron-3-super-120b-a12b` (preferito per non consumare credito)
-- `mistralai/mixtral-8x7b-instruct`
-- `google/gemma-7b-it`
-
-## 5. Note aggiuntive
-- Lo script deve essere eseguibile in PowerShell con privilegi di amministratore se necessario per l’installazione di software.
-- Deve fornire messaggi chiari all’utente su ogni passo.
-- Deve uscire con codice di errore appropriato se qualche passo fondamentale fallisce.
+## Accettazione
+1. L'amministratore può selezionare un teatro e confermare la cancellazione; tutti i dati correlati vengono rimossi dal DB.
+2. Dopo cancellazione, il teatro non appare più nella lista dei teatri disponibili per la prenotazione.
+3. L'amministratore può ricreare un teatro con la stessa piantina posti (stesso numero di fila e posti per fila).
+4. Gli spettatori che avevano prenotato posti in un teatro cancellato vedono ancora la prenotazione nello storico, ma i posti non sono più selezionabili per nuove prenotazioni.
+5. Le API di cancellazione restituiscono appropriate codici di stato (200 OK, 403 Forbidden per non admin, 404 Not Found se teatro inesistente).
