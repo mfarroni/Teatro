@@ -1,3 +1,5 @@
 #!/bin/bash
-echo "Starting the backend server..."
-npm run dev:backend
+echo "Starting backend and frontend servers..."
+npm run dev:backend &
+npm run dev:frontend &
+wait

@@ -1,3 +1,4 @@
 @echo off
-echo Starting the backend server...
-npm run dev:backend
+echo Starting backend and frontend servers...
+start "" cmd /k "npm run dev:backend"
+start "" cmd /k "npm run dev:frontend"
