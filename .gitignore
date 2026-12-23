@@ -5,3 +5,5 @@ dist/
 backend/data/
 *.log
 .DS_Store
+
+docs/credenziali-test.md
